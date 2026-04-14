@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Video</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0a0a0a;
+    color: white;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+video {
+    width: 100%;
+    border-radius: 10px;
+    box-shadow: 0 0 20px #00ffcc;
+}
+
+.title {
+    font-size: 22px;
+    margin: 10px 0;
+}
+
+.info {
+    color: #aaa;
+    margin-bottom: 10px;
+}
+
+.buttons {
+    margin: 15px 0;
+}
+
+button {
+    padding: 10px 15px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #111;
+    color: #00ffcc;
+}
+
+button:hover {
+    background: #00ffcc;
+    color: black;
+}
+
+.comment-box {
+    margin-top: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background: #111;
+    border: none;
+    color: white;
+    border-radius: 5px;
+}
+
+.comment {
+    background: #111;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <video id="videoPlayer" controls></video>
+
+    <div class="title" id="videoTitle"></div>
+    <div class="info" id="videoInfo"></div>
+
+    <div class="buttons">
+        <button onclick="likeVideo()">❤️ Like</button>
+        <button onclick="downloadVideo()">📥 Download</button>
+    </div>
+
+    <div class="comment-box">
+        <h3>Comments</h3>
+        <input type="text" id="name" placeholder="Your Name">
+        <textarea id="commentText" placeholder="Write comment..."></textarea>
+        <button onclick="addComment()">Post</button>
+
+        <h3>Recommended Videos</h3>
+<div id="recommended"></div>
+    </div>
+
+</div>
+
+<script>
+
+let videos = JSON.parse(localStorage.getItem("videosData")) || [
+    {
+        title: "Learn JavaScript Fast",
+        views: 0,
+        likes: 0,
+        video: "sample.mp4"
+    },
+    {
+        title: "Gaming Montage",
+        views: 0,
+        likes: 0,
+        video: "sample.mp4"
+    }
+];
+
+let index = localStorage.getItem("currentVideo") || 0;
+let video = videos[index];
+
+// increase views
+video.views++;
+localStorage.setItem("videosData", JSON.stringify(videos));
+
+document.getElementById("videoPlayer").src = video.video;
+document.getElementById("videoTitle").innerText = video.title;
+document.getElementById("videoInfo").innerText = video.views + " views • ❤️ " + video.likes;
+
+function likeVideo() {
+    video.likes++;
+    localStorage.setItem("videosData", JSON.stringify(videos));
+    location.reload();
+}
+
+function downloadVideo() {
+    let a = document.createElement("a");
+    a.href = video.video;
+    a.download = video.title;
+    a.click();
+}
+
+// COMMENTS
+
+let commentsKey = "comments_" + index;
+
+function loadComments() {
+    let comments = JSON.parse(localStorage.getItem(commentsKey)) || [];
+    let html = "";
+    comments.forEach(c => {
+        html += `<div class="comment"><b>${c.name}</b><br>${c.text}</div>`;
+    });
+    document.getElementById("comments").innerHTML = html;
+}
+
+function addComment() {
+    let name = document.getElementById("name").value;
+    let text = document.getElementById("commentText").value;
+
+    if (!name || !text) {
+        alert("Enter name and comment");
+        return;
+    }
+
+    let comments = JSON.parse(localStorage.getItem(commentsKey)) || [];
+    comments.push({name, text});
+    localStorage.setItem(commentsKey, JSON.stringify(comments));
+
+    document.getElementById("name").value = "";
+    document.getElementById("commentText").value = "";
+
+    loadComments();
+}
+
+loadComments();
+
+</script>
+
+</body>
+</html>
