@@ -1,222 +1,599 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>D4 DARK WEB</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dark Video | Terminal v6.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0a0a0a;
+      --accent: #00ff88;
+      --accent-dim: rgba(0, 255, 136, 0.1);
+      --border: rgba(0, 255, 136, 0.3);
+      --text: #e0e0e0;
+      --glow: 0 0 10px rgba(0, 255, 136, 0.2);
+      --danger: #ff3366;
+    }
 
-<style>
-body {
-    margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    background: #0b0b0b;
-    color: white;
-}
+    * { box-sizing: border-box; }
 
-/* HEADER */
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 25px;
-    background: #111;
-    box-shadow: 0 0 15px red;
-}
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 50% 50%, #111 0%, #000 100%),
+        linear-gradient(var(--accent-dim) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent-dim) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: var(--text);
+      font-family: 'Fira Code', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
 
-h1 {
-    color: red;
-    text-shadow: 0 0 10px red;
-}
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-.search {
-    padding: 10px;
-    width: 40%;
-    border-radius: 25px;
-    border: none;
-    background: #222;
-    color: white;
-}
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--glow);
+      border-left: 4px solid var(--accent);
+    }
 
-/* SECTION */
-.section {
-    padding: 20px;
-}
+    .brand { display: flex; align-items: center; gap: 15px; }
+    
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
 
-.section h2 {
-    color: red;
-    margin-bottom: 10px;
-}
+    .status-dot {
+      width: 10px; height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--danger);
+      animation: pulse 2s infinite;
+    }
 
-/* HORIZONTAL SCROLL */
-.row {
-    display: flex;
-    overflow-x: auto;
-    gap: 15px;
-    padding-bottom: 10px;
-}
+    .sys-info {
+      font-size: 0.8rem;
+      text-align: right;
+      color: var(--accent);
+    }
 
-.row::-webkit-scrollbar {
-    height: 6px;
-}
-.row::-webkit-scrollbar-thumb {
-    background: red;
-}
+    /* MAIN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+      align-items: stretch;
+    }
 
-/* CARD */
-.card {
-    min-width: 250px;
-    background: #111;
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: 0.4s;
-    position: relative;
-}
+    .video-column {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
 
-.card:hover {
-    transform: scale(1.1);
-    box-shadow: 0 0 25px red;
-}
+    /* CUSTOM VIDEO PLAYER */
+    .video-wrapper {
+      position: relative;
+      border: 1px solid var(--border);
+      background: #000;
+      box-shadow: var(--glow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
 
-/* VIDEO PREVIEW */
-.thumb {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-}
+    .video-wrapper:fullscreen {
+      border: none;
+      background: #000;
+    }
 
-/* CONTENT */
-.content {
-    padding: 10px;
-}
+    .video-wrapper:fullscreen video {
+      height: 100%;
+      max-height: calc(100vh - 60px);
+      object-fit: contain;
+    }
 
-.title {
-    font-size: 14px;
-}
+    .video-wrapper:fullscreen .custom-controls {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%;
+      padding: 15px 20px;
+      background: rgba(5, 5, 5, 0.95);
+    }
 
-.meta {
-    font-size: 12px;
-    color: #aaa;
-}
+    .scanline-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+      );
+      pointer-events: none;
+      z-index: 5;
+    }
 
-/* PLAY ICON */
-.play {
-    position: absolute;
-    top: 40%;
-    left: 45%;
-    font-size: 35px;
-    opacity: 0;
-    transition: 0.3s;
-}
+    video {
+      width: 100%;
+      display: block;
+      filter: grayscale(20%) contrast(1.2) sepia(10%) hue-rotate(90deg);
+    }
 
-.card:hover .play {
-    opacity: 1;
-}
-</style>
+    .custom-controls {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+      flex-wrap: wrap; /* Allows wrapping on very small screens */
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      transition: 0.2s;
+      text-align: center;
+    }
+    
+    .ctrl-btn:hover, .ctrl-btn:active { 
+      background: var(--accent); 
+      color: #000; 
+    }
+
+    .progress-bar-container {
+      flex-grow: 1;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      min-width: 100px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #222;
+      position: relative;
+    }
+
+    .progress-filled {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      box-shadow: 0 0 5px var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .time-display {
+      font-size: 0.75rem;
+      color: var(--accent);
+      min-width: 45px;
+      text-align: right;
+    }
+
+    /* ENGAGEMENT METRICS BAR */
+    .metrics-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: var(--glow);
+    }
+
+    .metric-group {
+      display: flex;
+      gap: 20px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .metric-label {
+      color: #888;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+    }
+
+    .interactive-metric {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+      padding: 5px 10px;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .interactive-metric:hover {
+      background: var(--accent-dim);
+      border-style: solid;
+    }
+
+    .interactive-metric.liked {
+      background: var(--accent);
+      color: #000;
+      border: 1px solid var(--accent);
+    }
+
+    /* SIDEBAR */
+    .terminal-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--glow);
+      height: 100%;
+      min-height: 400px;
+    }
+
+    .sidebar-header {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: rgba(0, 255, 136, 0.05);
+    }
+
+    .log-window {
+      flex-grow: 1;
+      padding: 15px;
+      font-size: 0.75rem;
+      color: var(--text);
+      overflow-y: auto;
+      height: 250px;
+    }
+
+    .log-window::-webkit-scrollbar { width: 4px; }
+    .log-window::-webkit-scrollbar-track { background: #111; }
+    .log-window::-webkit-scrollbar-thumb { background: var(--accent); }
+
+    .log-entry { margin-bottom: 8px; line-height: 1.4; word-wrap: break-word; }
+    .log-time { color: var(--accent); margin-right: 5px; }
+
+    .action-panel {
+      padding: 15px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: 0.2s;
+      letter-spacing: 1px;
+    }
+
+    .action-btn:hover, .action-btn:active {
+      background: var(--accent);
+      color: #000;
+      box-shadow: var(--glow);
+    }
+
+    .file-stats {
+      margin-top: 5px;
+      font-size: 0.7rem;
+      color: #888;
+      line-height: 1.5;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* MOBILE RESPONSIVENESS */
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .sys-info { text-align: left; }
+      .ctrl-btn { padding: 8px 10px; font-size: 0.75rem; }
+      .metrics-bar { flex-direction: column; align-items: flex-start; gap: 15px; }
+    }
+  </style>
 </head>
-
 <body>
 
-<header>
-    <button onclick="openUpload()">⬆ Upload</button>
-    <h1>D4 DARK WEB</h1>
-    <input type="text" id="search" class="search" placeholder="Search videos...">
-</header>
+<div class="app-container">
+  <header class="header">
+    <div class="brand">
+      <div class="status-dot"></div>
+      <h1>Dark Video <span style="font-size: 0.6rem; opacity: 0.7;">V6.0 // ENGAGEMENT ACTIVE</span></h1>
+    </div>
+    <div class="sys-info">
+      <div id="date">--</div>
+      <div id="clock">00:00:00</div>
+    </div>
+  </header>
 
-<!-- TRENDING -->
-<div class="section">
-    <h2>🔥 Trending</h2>
-    <div class="row" id="trending"></div>
-</div>
+  <main class="main-grid">
+    
+    <div class="video-column">
+      <div class="video-wrapper" id="videoWrapper">
+        <div class="scanline-overlay"></div>
+        <!-- Muted attribute added here -->
+        <video id="mainVideo" poster="https://via.placeholder.com/1280x720/050505/00ff88?text=ENCRYPTED+SIGNAL+READY" playsinline muted>
+          <source src="videos/video1.mp4" type="video/mp4">
+        </video>
+        
+        <div class="custom-controls">
+          <button class="ctrl-btn" id="rewindBtn" title="Rewind 10s"><< 10s</button>
+          <button class="ctrl-btn" id="playPauseBtn" style="min-width: 70px;">PLAY</button>
+          <button class="ctrl-btn" id="forwardBtn" title="Forward 10s">10s >></button>
+          
+          <div class="progress-bar-container" id="progressContainer">
+            <div class="progress-bar">
+              <div class="progress-filled" id="progressFilled"></div>
+            </div>
+          </div>
+          
+          <span class="time-display" id="timeDisplay">00:00</span>
+          <button class="ctrl-btn" id="fullScreenBtn">[ &nbsp;]</button>
+        </div>
+      </div>
 
-<!-- ALL VIDEOS -->
-<div class="section">
-    <h2>🎬 All Videos</h2>
-    <div class="row" id="allVideos"></div>
+      <div class="metrics-bar">
+        <div class="metric-group">
+          <div class="metric">
+            <span class="metric-label">VIEWS:</span>
+            <span id="viewCount">24,092</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">CMTS:</span>
+            <span>142</span>
+          </div>
+        </div>
+        
+        <div class="metric-group">
+          <button class="interactive-metric" id="likeBtn">
+            <span class="metric-label">LIKE</span>
+            <span id="likeCount">3,102</span>
+          </button>
+          <button class="interactive-metric" id="commentBtn">
+            <span class="metric-label">ADD_COMMENT</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="terminal-sidebar">
+      <div class="sidebar-header">> SYSTEM_DIAGNOSTICS</div>
+      
+      <div class="log-window" id="logWindow">
+        <div><span class="log-time">[INIT]</span> Establishing secure connection...</div>
+        <div><span class="log-time">[SYS]</span> Viewport optimized. Telemetry active.</div>
+      </div>
+
+      <div class="action-panel">
+        <button class="action-btn" id="saveBtn">[ EXECUTE DOWNLOAD ]</button>
+        <div class="file-stats">
+          TARGET : video1.mp4<br>
+          ENCRYPT: AES-256<br>
+          STATUS : READY FOR EXTRACTION
+        </div>
+      </div>
+    </aside>
+  </main>
 </div>
 
 <script>
+  // DOM Elements
+  const video = document.getElementById('mainVideo');
+  video.muted = true; // Ensures the video is muted via JavaScript as well
+  const videoWrapper = document.getElementById('videoWrapper');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const rewindBtn = document.getElementById('rewindBtn');
+  const forwardBtn = document.getElementById('forwardBtn');
+  const fullScreenBtn = document.getElementById('fullScreenBtn');
+  const progressContainer = document.getElementById('progressContainer');
+  const progressFilled = document.getElementById('progressFilled');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const logWindow = document.getElementById('logWindow');
+  const saveBtn = document.getElementById('saveBtn');
+  
+  // Engagement Elements
+  const likeBtn = document.getElementById('likeBtn');
+  const likeCount = document.getElementById('likeCount');
+  const commentBtn = document.getElementById('commentBtn');
 
-// DATA
-let videos = JSON.parse(localStorage.getItem("videosData")) || [
-    {
-        title: "JavaScript Mastery",
-        views: 200,
-        likes: 50,
-        thumbnail: "https://i.ytimg.com/vi/W6NZfCO5SIk/maxresdefault.jpg",
-        video: "sample.mp4"
-    },
-    {
-        title: "Gaming Highlights",
-        views: 500,
-        likes: 120,
-        thumbnail: "https://i.ytimg.com/vi/ysz5S6PUM-U/maxresdefault.jpg",
-        video: "sample.mp4"
-    },
-    {
-        title: "Dark Motivation Edit",
-        views: 900,
-        likes: 300,
-        thumbnail: "https://i.ytimg.com/vi/ZXsQAXx_ao0/maxresdefault.jpg",
-        video: "sample.mp4"
+  // Terminal Logging System
+  function addLog(msg) {
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+    div.innerHTML = `<span class="log-time">[${time}]</span> ${msg}`;
+    logWindow.appendChild(div);
+    logWindow.scrollTop = logWindow.scrollHeight;
+  }
+
+  // Clocks
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('date').innerText = now.toISOString().split('T')[0];
+    document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+  }, 1000);
+
+  // --- PLAY / PAUSE LOGIC ---
+  function togglePlay() {
+    if (video.paused) {
+      video.play();
+      playPauseBtn.innerText = 'PAUSE';
+      addLog("Stream playback initiated.");
+    } else {
+      video.pause();
+      playPauseBtn.innerText = 'PLAY';
+      addLog("Stream playback paused.");
     }
-];
+  }
 
-localStorage.setItem("videosData", JSON.stringify(videos));
+  playPauseBtn.addEventListener('click', togglePlay);
+  video.addEventListener('click', togglePlay);
 
-// RENDER FUNCTION
-function createCard(v, i) {
-    return `
-    <div class="card" onclick="openVideo(${i})">
+  // --- SKIP LOGIC (+/- 10 SECONDS) ---
+  rewindBtn.addEventListener('click', () => {
+    video.currentTime = Math.max(0, video.currentTime - 10);
+    addLog("Playback rewound by 10 seconds.");
+  });
 
-        <video class="thumb" muted loop 
-            onmouseover="this.play()" 
-            onmouseout="this.pause(); this.currentTime=0;">
-            <source src="${v.video}" type="video/mp4">
-        </video>
+  forwardBtn.addEventListener('click', () => {
+    if (video.duration) {
+      video.currentTime = Math.min(video.duration, video.currentTime + 10);
+      addLog("Playback advanced by 10 seconds.");
+    }
+  });
 
-        <div class="play">▶</div>
+  // --- PROGRESS BAR & TIME ---
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration) return;
+    const percent = (video.currentTime / video.duration) * 100;
+    progressFilled.style.width = `${percent}%`;
 
-        <div class="content">
-            <div class="title">${v.title}</div>
-            <div class="meta">${v.views} views • ❤️ ${v.likes}</div>
-        </div>
-    </div>
-    `;
-}
+    let mins = Math.floor(video.currentTime / 60);
+    let secs = Math.floor(video.currentTime % 60);
+    if (secs < 10) secs = '0' + secs;
+    timeDisplay.innerText = `${mins}:${secs}`;
+  });
 
-// LOAD TRENDING (sorted by views)
-function loadTrending() {
-    let sorted = [...videos].sort((a, b) => b.views - a.views);
-    document.getElementById("trending").innerHTML =
-        sorted.map((v, i) => createCard(v, i)).join("");
-}
+  function scrub(e) {
+    const rect = progressContainer.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    let pos = (clientX - rect.left) / progressContainer.offsetWidth;
+    pos = Math.max(0, Math.min(1, pos)); 
+    
+    if (video.duration) {
+      video.currentTime = pos * video.duration;
+      addLog(`Seek command issued at ${(pos * 100).toFixed(1)}%`);
+    }
+  }
 
-// LOAD ALL
-function loadAll() {
-    document.getElementById("allVideos").innerHTML =
-        videos.map((v, i) => createCard(v, i)).join("");
-}
+  progressContainer.addEventListener('click', scrub);
+  progressContainer.addEventListener('touchmove', (e) => {
+    e.preventDefault(); 
+    scrub(e);
+  }, { passive: false });
 
-// OPEN VIDEO
-function openVideo(i) {
-    localStorage.setItem("currentVideo", i);
-    window.location.href = "video.html";
-}
+  // --- ENGAGEMENT LOGIC ---
+  let isLiked = false;
+  let currentLikes = 3102;
 
-// SEARCH
-document.getElementById("search").addEventListener("input", function() {
-    let val = this.value.toLowerCase();
-    let filtered = videos.filter(v => v.title.toLowerCase().includes(val));
+  likeBtn.addEventListener('click', () => {
+    isLiked = !isLiked;
+    if (isLiked) {
+      currentLikes++;
+      likeBtn.classList.add('liked');
+      addLog("User endorsement (Like) registered.");
+    } else {
+      currentLikes--;
+      likeBtn.classList.remove('liked');
+      addLog("User endorsement removed.");
+    }
+    // Format number with commas
+    likeCount.innerText = currentLikes.toLocaleString();
+  });
 
-    document.getElementById("allVideos").innerHTML =
-        filtered.map((v, i) => createCard(v, i)).join("");
-});
+  commentBtn.addEventListener('click', () => {
+    addLog("ERROR: Encrypted comment module currently locked.");
+    alert("Comment system requires Operator Clearance Level 3.");
+  });
 
-// INIT
-loadTrending();
-loadAll();
+  // --- FULLSCREEN LOGIC ---
+  fullScreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      if (videoWrapper.requestFullscreen) {
+        videoWrapper.requestFullscreen();
+      } else if (videoWrapper.webkitRequestFullscreen) { 
+        videoWrapper.webkitRequestFullscreen();
+      }
+      addLog("Display shifted to Fullscreen mode.");
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      addLog("Exited Fullscreen mode.");
+    }
+  });
 
+  // --- SECURE DIRECT DOWNLOAD ---
+  saveBtn.addEventListener('click', () => {
+    addLog("Bypassing protocol... Forcing direct download.");
+    
+    const downloadLink = document.createElement('a');
+    downloadLink.href = 'videos/video1.mp4'; 
+    downloadLink.download = 'DARK_VIDEO_ARCHIVE.mp4'; 
+    
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+    
+    setTimeout(() => addLog("Extraction complete. Archive saved."), 1000);
+  });
+
+  // Random system noise
+  setInterval(() => {
+    const noises = [
+      "Verifying user node location...", 
+      "Routing through proxy node 7...", 
+      "Telemetry ping successful.", 
+      "Checking buffer integrity..."
+    ];
+    if (Math.random() > 0.6 && !video.paused) {
+      addLog(noises[Math.floor(Math.random() * noises.length)]);
+    }
+  }, 10000);
 </script>
 
 </body>
